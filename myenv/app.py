@@ -4,18 +4,17 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-# --- Helper Functions for Open-Meteo ---
+
 
 def format_time(timestamp, timezone_offset=0):
-    """Converts a Unix timestamp to a human-readable time (e.g., '06:30 AM')"""
+    
     try:
-        # Open-Meteo daily data gives timestamps in YYYY-MM-DD string format
-        # We need to parse them first if they are not integers
+       
         if isinstance(timestamp, str):
-            # Example: "2024-05-01T06:30"
+          
             dt_obj = datetime.fromisoformat(timestamp)
         else:
-            # Handle integer timestamps (if any)
+         
             dt_obj = datetime.fromtimestamp(timestamp + timezone_offset)
         
         return dt_obj.strftime('%I:%M %p')
@@ -24,12 +23,7 @@ def format_time(timestamp, timezone_offset=0):
         return "-"
 
 def get_weather_description_and_icon(code):
-    """
-    Translates Open-Meteo WMO weather code into a description and
-    a compatible OpenWeatherMap icon code (e.g., '01d', '10n').
-    """
-    # WMO Code descriptions and icon mappings
-    # This is a simplified mapping.
+    
     mapping = {
         0: ("Clear sky", "01d"),
         1: ("Mainly clear", "01d"),
@@ -51,11 +45,10 @@ def get_weather_description_and_icon(code):
         75: ("Snow fall: Heavy", "13d"),
         95: ("Thunderstorm", "11d"),
     }
-    # Default to "Clear" if code not found
+   
     description, icon = mapping.get(code, ("Clear sky", "01d"))
     
-    # Simple day/night logic (Open-Meteo doesn't provide this in current API)
-    # We'll assume 'd' (day) for all icons for simplicity
+   
     
     return description.capitalize(), icon
 
@@ -82,7 +75,7 @@ def index():
             else:
                 lat = geo_data['results'][0]['latitude']
                 lon = geo_data['results'][0]['longitude']
-                # Use the name from the geocoding API for proper capitalization
+                
                 display_city_name = f"{geo_data['results'][0]['name']}, {geo_data['results'][0].get('country_code', '')}"
 
                 # --- Step 2: Get All Weather Data from Open-Meteo ---
@@ -106,12 +99,12 @@ def index():
                     'temperature': f"{current['temperature_2m']:.0f}",
                     'feels_like': f"{current['apparent_temperature']:.0f}",
                     'description': description,
-                    'wind': f"{current['wind_speed_10m']:.1f}", # Open-Meteo gives km/h, convert to m/s
+                    'wind': f"{current['wind_speed_10m']:.1f}", 
                     'humidity': current['relative_humidity_2m'],
                     'pressure': f"{current['pressure_msl']:.0f}",
-                    'uvi': f"{data['daily']['uv_index_max'][0]:.1f}", # Get today's UVI from daily
-                    'sunrise': format_time(data['daily']['sunrise'][0]), # Get today's sunrise
-                    'sunset': format_time(data['daily']['sunset'][0]),   # Get today's sunset
+                    'uvi': f"{data['daily']['uv_index_max'][0]:.1f}", 
+                    'sunrise': format_time(data['daily']['sunrise'][0]), 
+                    'sunset': format_time(data['daily']['sunset'][0]),
                 }
 
                 # --- Step 4: Parse 5-Day Forecast ---
